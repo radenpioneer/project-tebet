@@ -1,0 +1,40 @@
+services:
+  db:
+    container_name: db
+    image: cgr.dev/chainguard/postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=db
+      - POSTGRES_USER=db
+      - POSTGRES_PASSWORD=db
+    shm_size: 128mb
+    volumes:
+      - db:/var/lib/postgresql
+    ports:
+      - 5432:5432
+
+  minio:
+    container_name: minio
+    image: cgr.dev/chainguard/minio
+    restart: always
+    environment:
+      - MINIO_ROOT_USER=minio
+      - MINIO_ROOT_PASSWORD=minio12345
+    volumes:
+      - minio:/data
+    ports:
+      - 9000:9000
+      - 9001:9001
+    command: server /data --console-address ":9001"
+
+  adminer:
+    container_name: adminer
+    image: adminer:5.4.1-standalone
+    depends_on:
+      - db
+    ports:
+      - 5433:8080
+
+volumes:
+  db:
+  minio:
